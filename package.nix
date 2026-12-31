@@ -11,6 +11,7 @@
 , gnugrep
 , gnused
 , libx11
+, libxrandr
 , libnotify
 , p7zip
 , util-linux
@@ -40,15 +41,16 @@ stdenv.mkDerivation {
 
   src = lib.fileset.toSource {
     root = ./.;
-    fileset = lib.fileset.unions [ ./junkyard-apocalypse ./icon.png ./bars.c ];
+    fileset = lib.fileset.unions [ ./junkyard-apocalypse ./icon.png ./bars.c ./cover.c ];
   };
 
   nativeBuildInputs = [ makeWrapper copyDesktopItems ];
-  buildInputs = [ libx11 ];
+  buildInputs = [ libx11 libxrandr ];
   dontConfigure = true;
   buildPhase = ''
     runHook preBuild
     $CC -O2 -Wall -Wextra -o bars bars.c -lX11
+    $CC -O2 -Wall -Wextra -o cover cover.c -lX11 -lXrandr
     runHook postBuild
   '';
 
@@ -69,11 +71,12 @@ stdenv.mkDerivation {
     install -Dm755 junkyard-apocalypse $out/bin/junkyard-apocalypse
     install -Dm644 icon.png $out/share/icons/hicolor/256x256/apps/junkyard-apocalypse.png
     install -Dm755 bars $out/libexec/junkyard-apocalypse/bars
+    install -Dm755 cover $out/libexec/junkyard-apocalypse/cover
     runHook postInstall
   '';
 
   postFixup = ''
-    wrapProgram $out/bin/junkyard-apocalypse ${lib.escapeShellArgs wrapperArgs} --set JUNKYARDAPOCALYPSE_BARS $out/libexec/junkyard-apocalypse/bars
+    wrapProgram $out/bin/junkyard-apocalypse ${lib.escapeShellArgs wrapperArgs} --set JUNKYARDAPOCALYPSE_BARS $out/libexec/junkyard-apocalypse/bars --set JUNKYARDAPOCALYPSE_COVER $out/libexec/junkyard-apocalypse/cover
   '';
 
   meta = {
