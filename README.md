@@ -87,7 +87,7 @@ There is also `overlays.default`, which adds `pkgs.junkyard-apocalypse`.
 
 ```sh
 sudo dpkg --add-architecture i386 && sudo apt update
-sudo apt install wine wine32:i386 7zip xdotool gcc libx11-dev xwayland libxrandr-dev iproute2
+sudo apt install wine wine32:i386 7zip xdotool gcc libx11-dev xwayland libxrandr-dev zenity iproute2
 ```
 
 Then, in the folder with this README:
@@ -101,7 +101,7 @@ Then, in the folder with this README:
 ## Fedora
 
 ```sh
-sudo dnf install wine 7zip xdotool gcc libX11-devel xorg-x11-server-Xwayland libXrandr-devel iproute
+sudo dnf install wine 7zip xdotool gcc libX11-devel xorg-x11-server-Xwayland libXrandr-devel zenity iproute
 ```
 
 Then the same three commands as for [Debian](#debian-ubuntu-mint).
@@ -109,7 +109,7 @@ Then the same three commands as for [Debian](#debian-ubuntu-mint).
 ## Arch
 
 ```sh
-sudo pacman -S wine 7zip xdotool gcc libx11 xorg-xwayland libxrandr iproute2
+sudo pacman -S wine 7zip xdotool gcc libx11 xorg-xwayland libxrandr zenity iproute2
 ```
 
 Then the same three commands as for [Debian](#debian-ubuntu-mint).
@@ -117,8 +117,8 @@ Then the same three commands as for [Debian](#debian-ubuntu-mint).
 ## Other Linux
 
 Install Wine 10 or newer with support for 32-bit programs, and `7z` (or `bsdtar`) for the archive,
-`xdotool`, `gcc` with the headers of X11, `Xwayland`, `ip` (iproute2). Then use the same three
-commands as for [Debian](#debian-ubuntu-mint).
+`xdotool`, `gcc` with the headers of X11, `Xwayland`, `zenity`, `ip` (iproute2). Then use the same
+three commands as for [Debian](#debian-ubuntu-mint).
 
 ## Windows
 
@@ -136,9 +136,18 @@ Enter goes on in menus and texts; Shift and Ctrl are the usual keys for actions 
 this engine. In many of them, Ctrl + Y opens a window where you can choose other keys or a gamepad.
 Escape or Alt + F4 leaves the game.
 
+**Full screen or a small window:** the game asks when it starts. To skip the question, right-click
+the game in the app menu, or run `junkyard-apocalypse play` or `junkyard-apocalypse window`. The
+game's picture has 520x340 points, and the window shows it at twice that size; for another size, put
+it behind, for example `junkyard-apocalypse window 1560x1020`. The window needs a desktop with
+Wayland.
+
 All commands:
 
 ```
+junkyard-apocalypse                  start the game; asks whether to use full screen or a window
+junkyard-apocalypse play             start it in full screen
+junkyard-apocalypse window [SIZE]    start it in a window, 1040x680 if you don't say how large
 junkyard-apocalypse                  play alone, with a server of its own
 junkyard-apocalypse install [FILE]   set everything up
 junkyard-apocalypse menu             add the game to the app menu (not needed on NixOS)
@@ -171,8 +180,16 @@ see that window behind the game.
 **The black bars.** White pieces of the game's window can stay beside the picture. `bars.c`, a small
 program, paints them black a few times while the game starts.
 
+**The small window.** The game itself only knows full screen. For the window, it gets an X server of
+its own (`Xwayland`), which is that window: the game fills its screen as always, and that is just
+the window. `frame.c` gives the window the name and icon of the game, and keeps its size.
+
 **While it starts,** the game shows a small window and white areas before its picture. `cover.c`, a
 small program, keeps the screen black until the picture is there.
+
+**No black bars in the window.** The game chooses the smallest screen mode that its picture of
+520x340 fits in, and Wine has none of exactly that size. `cover.c` adds one to the X server of the
+window, so that the picture fills it.
 
 Tested in December 2026 with Wine 11.21 on NixOS with GNOME. The other systems are not tested.
 
